@@ -42,7 +42,7 @@ That runs `cloudflared tunnel` to port 4173. Open the https address it prints on
 npm run setup
 ```
 
-With no `PINCAST_KEY` in `.env`, setup asks Pincast for a test app, which needs no account. It saves the key in `.env` without printing it (only your account can read the file, and git ignores it), writes the test app's id into `shared/app.js` and the goldens, and prints the date the test app ends and a one-time link that keeps it past that date when you open it signed in to Pincast. Then it registers the set `hollow-creek-trail` from `data/set.json`. The set's `meta.listed` is `false`, which keeps it off the Placecard map and front page.
+With no `PINCAST_KEY` in `.env`, setup asks Pincast for a test app, which needs no account. It saves the key in `.env` without printing it (only your account can read the file, and git ignores it), writes the test app's id into `shared/app.js` and the goldens, and prints the date the test app ends and a one-time link that keeps it past that date when you open it signed in to Pincast. Claiming the app accepts the Pincast developer terms (https://pincast.fm/developers/terms). Then it registers the set `hollow-creek-trail` from `data/set.json`. The set's `meta.listed` is `false`, which keeps it off the Placecard map and front page.
 
 Each request for a test app makes a new one, so setup asks only when `.env` has no key. With a key there, it sends the set again and nothing else. It refuses a key for any app other than `APP.id` in `shared/app.js`, and says what to change.
 

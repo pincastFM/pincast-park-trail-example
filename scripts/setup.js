@@ -110,6 +110,7 @@ export async function setup({ root = ROOT, env = {}, log = console.log, fetch } 
     log('')
     log(`  ${made.claim?.url}`)
     log('')
+    log('Claiming the app accepts the Pincast developer terms: https://pincast.fm/developers/terms')
     log('The link works once, and .env keeps a copy as PINCAST_CLAIM_URL. Run setup again any time: with a key in .env, it only sends the set.')
     log('')
   }
