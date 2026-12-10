@@ -13,7 +13,8 @@
     "build": "vite build",
     "start": "node server/index.js",
     "test": "vitest run",
-    "setup": "node scripts/setup.js"
+    "setup": "node scripts/setup.js",
+    "tunnel": "cloudflared tunnel --url http://127.0.0.1:4173"
   },
   "dependencies": {
     "@pincast/api": "0.1.0",
