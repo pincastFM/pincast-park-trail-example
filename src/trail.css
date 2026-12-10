@@ -1,0 +1,98 @@
+/* The app's theme: the Card room's tokens, with this app's colors and system type. */
+.tt.trail-theme {
+  --ground: #141b17;
+  --ground-2: #1b241f;
+  --surface: #24302a;
+  --gold: #d9b45a;
+  --gold-2: #ecd08e;
+  --spot: #3f7d4e;
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* The app's own face. The kit's destination face draws it, under data-face="trail". */
+.ttf[data-face="trail"].ttf-typo .ttf-art {
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 100%, #2c5a3a 0, transparent 70%),
+    radial-gradient(circle at 50% 30%, #eef6cf 0, #a8cf86 14%, #55915a 34%, #24412f 62%, #17221c 88%);
+}
+
+html, body {
+  margin: 0;
+  background: #141b17;
+}
+
+.trail-note {
+  margin: 0;
+  padding: 8px 16px;
+  background: #24302a;
+  color: #ecd08e;
+  font: 500 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.trail-note.is-error {
+  background: #5a1f1f;
+  color: #ffd9d4;
+}
+
+/* The check-in panel: one button and the line that answers it. Phone first. */
+.trail-panel {
+  padding: 14px 16px 16px;
+  background: #1b241f;
+  border-bottom: 1px solid #2f3d35;
+  color: #e6ede7;
+  font: 400 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.trail-panel-in {
+  display: grid;
+  gap: 12px;
+}
+
+.trail-title {
+  margin: 0;
+  color: #ecd08e;
+  font: 600 21px/1.2 Georgia, "Times New Roman", serif;
+}
+
+.trail-how {
+  margin: 4px 0 0;
+  color: #b7c6bb;
+}
+
+.trail-btn {
+  min-height: 52px;
+  width: 100%;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 12px;
+  background: #3f7d4e;
+  color: #fff;
+  font: 600 18px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.trail-btn:hover { background: #47905a; }
+.trail-btn:disabled { background: #33563d; color: #cfdcd2; cursor: progress; }
+.trail-btn:focus-visible { outline: 3px solid #ecd08e; outline-offset: 2px; }
+
+.trail-msg {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border-left: 4px solid transparent;
+}
+
+.trail-msg.is-busy { background: #24302a; color: #b7c6bb; }
+.trail-msg.is-found { background: #1f4029; border-left-color: #7fc48c; color: #e2f4e2; }
+.trail-msg.is-would { background: #2e2a1c; border-left-color: #d9b45a; color: #f1e2b8; }
+.trail-msg.is-refused { background: #3d2620; border-left-color: #e08a6d; color: #ffe1d6; }
+
+@media (min-width: 720px) {
+  .trail-panel { padding: 16px 32px; }
+  .trail-panel-in { grid-template-columns: 1fr auto; align-items: center; column-gap: 24px; }
+  .trail-btn { width: auto; }
+  .trail-msg { grid-column: 1 / -1; }
+}

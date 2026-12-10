@@ -1,0 +1,14 @@
+{
+  "name": "Hollow Creek",
+  "meta": { "face": "trail", "listed": false },
+  "cards": [
+    { "key": "stop:gate-oak", "type": "stop", "title": "Gate Oak", "subtitle": "Trailhead", "fact": "Older than the park itself", "rarity": "Common", "url": "https://example.org/hollow-creek/gate-oak", "data": { "number": 1, "story": "The trail starts under its lowest branch. Most walks here begin with a hand on its bark." } },
+    { "key": "stop:twin-sycamores", "type": "stop", "title": "Twin Sycamores", "subtitle": "Creek Bend", "fact": "Two trunks from one root", "rarity": "Common", "url": "https://example.org/hollow-creek/twin-sycamores", "data": { "number": 2, "story": "A flood split one seedling in two. Their pale bark shows from far up the path." } },
+    { "key": "stop:footbridge", "type": "stop", "title": "The Footbridge", "subtitle": "Lower Crossing", "fact": "Twelve planks over the creek", "rarity": "Common", "url": "https://example.org/hollow-creek/footbridge", "data": { "number": 3, "story": "Volunteers replace a few planks each spring, so no two are quite the same color." } },
+    { "key": "stop:cold-spring", "type": "stop", "title": "Cold Spring", "subtitle": "Spring Branch", "fact": "Runs all year", "rarity": "Uncommon", "url": "https://example.org/hollow-creek/cold-spring", "data": { "number": 4, "story": "Water comes out of the hillside just as cold in July as in January." } },
+    { "key": "stop:fallen-hemlock", "type": "stop", "title": "Fallen Hemlock", "subtitle": "Fern Hollow", "fact": "Ferns along its whole length", "rarity": "Uncommon", "url": "https://example.org/hollow-creek/fallen-hemlock", "data": { "number": 5, "story": "A windstorm brought it down, and the park left it where it fell for the ferns and beetles." } },
+    { "key": "stop:lightning-pine", "type": "stop", "title": "Lightning Pine", "subtitle": "Ridge Path", "fact": "Struck twice, still growing", "rarity": "Uncommon", "url": "https://example.org/hollow-creek/lightning-pine", "data": { "number": 6, "story": "A dark scar runs down one side, and new branches keep growing above it." } },
+    { "key": "stop:grandmother-beech", "type": "stop", "title": "Grandmother Beech", "subtitle": "Beech Grove", "fact": "The widest trunk in the park", "rarity": "Rare", "url": "https://example.org/hollow-creek/grandmother-beech", "data": { "number": 7, "story": "It takes four people holding hands to reach around it." } },
+    { "key": "stop:the-overlook", "type": "stop", "title": "The Overlook", "subtitle": "Hawk Ridge", "fact": "The highest point on the trail", "rarity": "Rare", "url": "https://example.org/hollow-creek/the-overlook", "data": { "number": 8, "story": "From the bench you can see the whole creek valley. Hawks circle below on warm afternoons." } }
+  ]
+}
