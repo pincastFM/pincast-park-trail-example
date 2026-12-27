@@ -121,7 +121,7 @@ export async function setup({ root = ROOT, env = {}, log = console.log, fetch } 
     return 1
   }
   if (info.app !== app.id) {
-    log(`The key in .env is for the app ${info.app}, and shared/app.js names ${app.id}. Set APP.id in shared/app.js to ${info.app}, write the goldens again with UPDATE_GOLDENS=1 npm test, then run npm run setup again.`)
+    log(`The key in .env is for the app ${info.app}, and shared/app.js names ${app.id}. Set APP.id in shared/app.js to ${info.app}, write the goldens again with npm run goldens, then run npm run setup again.`)
     return 1
   }
   if (!info.test) log('This is a live key: the set is real data, and no API call deletes it.')

@@ -102,11 +102,11 @@ npm start       # serves dist and the routes on http://127.0.0.1:4173
 
 The tests cover a reading inside the 60 m radius, one outside it and one with poor accuracy; a test key always sending a `test_` id; the browser unable to set the person; `at` sent with every collect; no network call with no key; the key in no answer and no log line; setup against `@pincast/api/mock`, asking for one test app at most; and the kit's conformance suite.
 
-A change to the theme or the face's markup changes the goldens in `test/goldens`. Read the difference, then write them again with `UPDATE_GOLDENS=1 npm test`.
+A change to the theme or the face's markup changes the goldens in `test/goldens`. Write them again with `npm run goldens`, then read the difference.
 
 ## Next
 
-- **A live key.** A live key writes real data, and no API call deletes it. [Test and live](https://docs.pincast.fm/concepts/test-and-live) covers taking an app live on the dashboard, which makes the key. Put it in `.env` as `PINCAST_KEY`, set `APP.id` in `shared/app.js` to your app's id (the part of the key between `pck_` and the next underscore), run `UPDATE_GOLDENS=1 npm test`, then `npm run setup`. Under a live key, the app sends the guest's token itself as the person's id.
+- **A live key.** A live key writes real data, and no API call deletes it. [Test and live](https://docs.pincast.fm/concepts/test-and-live) covers taking an app live on the dashboard, which makes the key. Put it in `.env` as `PINCAST_KEY`, set `APP.id` in `shared/app.js` to your app's id (the part of the key between `pck_` and the next underscore), run `npm run goldens`, then `npm run setup`. Under a live key, the app sends the guest's token itself as the person's id.
 - **Sign-in and claims.** A guest's cards belong to the cookie on one phone. When the guest signs in, a claim moves the cards to them. From then on one Pincast account holds them, and Placecard, where a person sees every card they've collected, shows them all. See [docs.pincast.fm](https://docs.pincast.fm).
 - **Using a coding agent?** `npx skills add pincastFM/skills`
 
