@@ -2,6 +2,7 @@
 // (401 with none, 403 for a wrong one), then the limit (429), then the set id, the body and the set.
 //   GET  /v1/sets/:set/collects  what the actors hold
 //   POST /v1/sets/:set/collects  a collect: it keeps it, so a read after it shows the card
+//   It counts as Pincast does: a time later than the last or earlier than the first counts, a repeat doesn't.
 // Under a test key (this app's id starts test-) it refuses any actor id that doesn't start test_.
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -61,14 +62,11 @@ export async function startMockApi({ holdings = {}, sets = [SET_ID], app = APP.i
     const at = body.at || new Date().toISOString()
     const list = (held[actor.id] ||= [])
     let mine = list.find(c => c.key === card.key)
-    const first = !mine
-    if (mine) {
-      mine.count += 1
-      mine.lastCollectedAt = at
-    } else {
-      mine = heldCard(card.key, at, actor.source)
-      list.push(mine)
-    }
+    if (!mine) list.push(mine = heldCard(card.key, at, actor.source))
+    if (at > mine.lastCollectedAt || at < mine.collectedAt) mine.count += 1
+    if (at > mine.lastCollectedAt) mine.lastCollectedAt = at
+    if (at < mine.collectedAt) mine.collectedAt = at
+    const first = mine.collectedAt === at
     res.writeHead(200, { 'Content-Type': 'application/json' })
     res.end(JSON.stringify({ collected: true, first, count: mine.count, collectedAt: mine.collectedAt, card: { key: card.key, type: card.type }, parent: null }))
   })

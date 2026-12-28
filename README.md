@@ -52,11 +52,12 @@ Building on Pincast is free: keys, the card kit, sign-in, test apps and a listin
 
 ## How the check works
 
-1. The page asks the browser for the phone's location and posts its latitude, longitude and accuracy to `POST /api/found`. It sends nothing else: no stop, no card, no person.
+1. The page asks the browser for the phone's location and posts its latitude, longitude and accuracy to `POST /api/found`, with the time of the check-in. It sends nothing else: no stop, no card, no person.
 2. The server refuses a reading whose accuracy is worse than 100 m (`MAX_ACCURACY_M`). A reading that loose can't place the phone at one stop.
 3. It measures the distance from the reading to each stop in `server/stops.js` and takes the nearest. The stops sit at least 120 m apart, so a reading matches one stop at most.
 4. Further than 60 m (`RADIUS_M`), it answers 403 with a sentence: how far away the nearest stop is, or that you're not near the trail.
-5. Within 60 m, it records that stop's card with `postCollect` for this phone's guest, with `at` set to the server's time.
+5. Within 60 m, it records that stop's card with `postCollect` for this phone's guest, with `at` set to the time the page sent. It refuses a time that's missing, more than a day old or more than five minutes ahead.
+6. If the answer gets lost, the page keeps the time for up to ten minutes and sends the same one on the next try. Pincast counts the same card, person and time once, so trying again doesn't count as a second check-in.
 
 The phone's location goes to your server alone, which uses it for the check and keeps nothing. Your server sends Pincast the card, the guest's id and the time.
 
@@ -79,7 +80,8 @@ Anyone can fake a phone's location: browser developer tools and spoofing apps re
 | `data/set.json` | The set and its cards: the exact body of `PUT /v1/sets/hollow-creek-trail`, with no coordinates. The API doesn't send a set's cards back, so the app keeps this copy. |
 | `data/sample-collects.json` | A saved answer of `GET /v1/sets/:set/collects`, which the app shows when there's no key. |
 | `src/App.vue` | The page: the Check in panel and the card table. |
-| `src/checkin.js` | Asks the browser for the location and posts it. |
+| `src/checkin.js` | Asks the browser for the location and posts it with the time. |
+| `src/kept-time.js` | Keeps a check-in's time until the server answers. |
 | `src/tabletop.js` | The table's config for `createTabletop`. |
 | `src/trail.css` | The theme, and the app's own face under `.ttf[data-face="trail"]`. |
 | `test/` | The tests. None of them reach Pincast. |
@@ -95,12 +97,12 @@ The settings live in `.env` (see `.env.example`): `PINCAST_KEY`, and `PINCAST_CL
 ## Check it
 
 ```sh
-npm test        # 64 tests, none of which reach Pincast
+npm test        # 74 tests, none of which reach Pincast
 npm run build   # builds the page into dist
 npm start       # serves dist and the routes on http://127.0.0.1:4173
 ```
 
-The tests cover a reading inside the 60 m radius, one outside it and one with poor accuracy; a test key always sending a `test_` id; the browser unable to set the person; `at` sent with every collect; no network call with no key; the key in no answer and no log line; setup against `@pincast/api/mock`, asking for one test app at most; and the kit's conformance suite.
+The tests cover a reading inside the 60 m radius, one outside it and one with poor accuracy; a test key always sending a `test_` id; the browser unable to set the person; `at` sent with every collect; a check-in sent again after a lost answer counting once; no network call with no key; the key in no answer and no log line; setup against `@pincast/api/mock`, asking for one test app at most; and the kit's conformance suite.
 
 A change to the theme or the face's markup changes the goldens in `test/goldens`. Write them again with `npm run goldens`, then read the difference.
 

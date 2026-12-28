@@ -30,7 +30,7 @@ const noNetwork = () => { throw new Error('no call should be made') }
 // Points at a distance from a stop: north by `m` metres (a degree of latitude is about 111,195 m).
 const footbridge = STOPS.find(s => s.card === 'stop:footbridge')
 const north = (stop, m) => ({ lat: stop.lat + m / 111195, lng: stop.lng })
-const at = (stop, m = 0, accuracy = 20) => ({ ...north(stop, m), accuracy })
+const at = (stop, m = 0, accuracy = 20) => ({ ...north(stop, m), accuracy, at: new Date().toISOString() })
 
 describe('the collection with no key', () => {
   it('answers from the sample and makes no network call', async () => {
@@ -140,8 +140,8 @@ describe('a check in with no key', () => {
 describe('a check in with a key', () => {
   it('records the nearest stop within 60 m for this guest, as a test_ id, with the time', async () => {
     mock = await startMockApi()
-    const before = Date.now()
-    const { status, body } = await recordFound(live(), guest, at(footbridge, 55))
+    const reading = at(footbridge, 55)
+    const { status, body } = await recordFound(live(), guest, reading)
     expect(status).toBe(200)
     expect(body).toMatchObject({ recorded: true, first: true, count: 1, card: { key: 'stop:footbridge', title: 'The Footbridge' } })
     expect(body.message).toBe("Found: The Footbridge. It's on your table now.")
@@ -150,10 +150,31 @@ describe('a check in with a key', () => {
     expect(call).toMatchObject({ method: 'POST', path: `/v1/sets/${SET_ID}/collects`, key: MOCK_KEY })
     expect(call.body.card).toBe('stop:footbridge')
     expect(call.body.actor).toEqual({ id: ACTOR, source: 'anonymous' })
-    const sent = Date.parse(call.body.at)
-    expect(call.body.at).toBe(new Date(sent).toISOString())
-    expect(sent).toBeGreaterThanOrEqual(before - 1000)
-    expect(sent).toBeLessThanOrEqual(Date.now() + 1000)
+    expect(call.body.at).toBe(reading.at)
+  })
+
+  it('counts a check in sent twice with the same time once', async () => {
+    mock = await startMockApi()
+    const reading = at(footbridge)
+    const one = await recordFound(live(), guest, reading)
+    const two = await recordFound(live(), guest, { ...reading, ...north(footbridge, 9) })
+    expect(two).toEqual(one)
+    expect(two.body).toMatchObject({ recorded: true, first: true, count: 1 })
+    expect(mock.calls).toHaveLength(2)
+  })
+
+  it('refuses a missing, old or future time instead of filling one in', async () => {
+    mock = await startMockApi()
+    const fromNow = min => new Date(Date.now() + min * 60_000).toISOString()
+    for (const time of [undefined, null, '', 'soon', 7, fromNow(-24 * 60 - 1), fromNow(6)]) {
+      const { status, body } = await recordFound(live(), guest, { ...at(footbridge), at: time })
+      expect(status, String(time)).toBe(400)
+      expect(body.error).toContain("Check this phone's clock")
+    }
+    expect(mock.calls).toHaveLength(0)
+    for (const time of [fromNow(-23 * 60), fromNow(4)]) {
+      expect((await recordFound(live(), guest, { ...at(footbridge), at: time })).status).toBe(200)
+    }
   })
 
   it('sends no location to Pincast: only the card, the actor and the time', async () => {
@@ -164,7 +185,7 @@ describe('a check in with a key', () => {
 
   it('says how many times on a second check in at the same stop', async () => {
     mock = await startMockApi()
-    await recordFound(live(), guest, at(footbridge))
+    await recordFound(live(), guest, { ...at(footbridge), at: new Date(Date.now() - 60_000).toISOString() })
     const { body } = await recordFound(live(), guest, at(footbridge, 5))
     expect(body).toMatchObject({ recorded: true, first: false, count: 2 })
     expect(body.message).toBe("Found: The Footbridge again. You've checked in here 2 times.")

@@ -1,6 +1,6 @@
 // The app's two API routes. This is the one file the running app reads the key in.
 //   GET  /api/collection  this device's guest's cards, as the collection the table draws
-//   POST /api/found       a phone's location: the presence check, then the collect
+//   POST /api/found       a phone's location and the time: the presence check, then the collect
 import { Pincast, PincastError, keyInfo } from '@pincast/api'
 import { APP, SET_ID } from '../shared/app.js'
 import { actorIdFor, guestFor } from './guest.js'
@@ -9,6 +9,8 @@ import { checkPresence } from './presence.js'
 
 const TIMEOUT_MS = 8000
 const MAX_BODY_BYTES = 4096
+const FIVE_MINUTES = 5 * 60 * 1000
+const ONE_DAY = 24 * 60 * 60 * 1000
 
 const UNREADABLE = 'The Pincast API sent an answer this app could not read.'
 const KEY_REFUSED = 'The Pincast API refused this key. Check PINCAST_KEY.'
@@ -103,7 +105,7 @@ export async function readCollection(env = process.env, guest = null, fetchImpl)
 
 /**
  * What POST /api/found answers: { status, body, retryAfter? }. `reading` is the page's JSON body,
- * { lat, lng, accuracy }, and nothing else in it is read. The server checks the reading against its
+ * { lat, lng, accuracy, at }, and nothing else in it is read. The server checks the reading against its
  * own stops, then records that stop's card for this device's guest. With no key it says what it would record.
  */
 export async function recordFound(env = process.env, guest = null, reading = null, fetchImpl) {
@@ -113,6 +115,14 @@ export async function recordFound(env = process.env, guest = null, reading = nul
   const check = checkPresence(reading, titleOf)
   if (!check.ok) return { status: check.status, body: { error: check.error } }
   const card = { key: check.card, title: titleOf(check.card) }
+
+  // The page makes `at` once and sends the same one when it tries again, because Pincast counts the same card,
+  // person and time once. Never fill in a missing time here: each try would get a new one and count again.
+  const at = Date.parse(reading.at)
+  const age = Date.now() - at
+  if (!(age >= -FIVE_MINUTES && age <= ONE_DAY)) {
+    return { status: 400, body: { error: "This check-in's time is missing, over a day old or ahead of now. Check this phone's clock, then check in again." } }
+  }
 
   if (!key) {
     const message = `You're at ${card.title}. With a key, this would record ${card.title} for this phone's guest.`
@@ -125,7 +135,7 @@ export async function recordFound(env = process.env, guest = null, reading = nul
     answer = await pincastFor(env, key, fetchImpl).postCollect(SET_ID, {
       card: card.key,
       actor: { id: actorIdFor(guest.token, key), source: 'anonymous' },
-      at: new Date().toISOString(),
+      at: new Date(at).toISOString(),
     })
   } catch (err) {
     return fromPincastError(err)
