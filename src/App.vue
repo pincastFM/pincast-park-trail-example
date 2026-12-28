@@ -21,7 +21,11 @@ async function checkIn() {
   busy.value = true
   result.value = { kind: 'busy', text: 'Finding where you are.' }
   try {
-    const answer = await sendReading(await readLocation())
+    const reading = await readLocation()
+    // The cards' first answer sets this phone's guest cookie, and a check-in without one is refused. So wait
+    // for that answer, or ask again if it got lost.
+    if (!tabletop.collection.value) await tabletop.load()
+    const answer = await sendReading(reading)
     result.value = { kind: answer.recorded ? 'found' : 'would', text: answer.message }
     if (answer.recorded) await tabletop.load()
   } catch (err) {

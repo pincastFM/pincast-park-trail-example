@@ -337,22 +337,30 @@ describe('the routes over HTTP', () => {
     expect(mock.calls[1].body.actor).toEqual({ id: ACTOR, source: 'anonymous' })
     expect(mock.calls[1].body.card).toBe('stop:footbridge')
 
-    // A cookie the server didn't make is not a guest: the server makes a new one and uses that.
-    const forged = await post(found.url, at(footbridge), { Cookie: `${GUEST_COOKIE}=test_someone_else` })
-    const made = tokenOf(forged)
-    expect(made).toMatch(/^[a-f0-9]{32}$/)
-    expect(mock.calls[2].body.actor.id).toBe(`test_${made}`)
     await read.close()
+    await found.close()
+  })
+
+  it('never makes a guest for a check in, and refuses a cookie this server did not make', async () => {
+    mock = await startMockApi()
+    const found = await serve(foundRoute(live()))
+    for (const cookie of ['', `${GUEST_COOKIE}=test_someone_else`]) {
+      const res = await post(found.url, at(footbridge), { Cookie: cookie })
+      expect(res.status).toBe(409)
+      expect(cookieOf(res)).toBeNull()
+      expect((await res.json()).error).toContain('reload the page')
+    }
+    expect(mock.calls).toHaveLength(0)
     await found.close()
   })
 
   it('a check in, then a read, shows the new card on the table', async () => {
     mock = await startMockApi()
     const found = await serve(foundRoute(live()))
-    const first = await post(found.url, at(footbridge))
-    const token = tokenOf(first)
-    expect((await first.json()).recorded).toBe(true)
     const read = await serve(collectionRoute(live()))
+    const token = tokenOf(await fetch(read.url))
+    const first = await post(found.url, at(footbridge), { Cookie: `${GUEST_COOKIE}=${token}` })
+    expect((await first.json()).recorded).toBe(true)
     const body = await (await fetch(read.url, { headers: { Cookie: `${GUEST_COOKIE}=${token}` } })).json()
     expect(heldTitles(body)).toEqual(['The Footbridge'])
     await found.close()

@@ -3,7 +3,7 @@
 //   POST /api/found       a phone's location and the time: the presence check, then the collect
 import { Pincast, PincastError, keyInfo } from '@pincast/api'
 import { APP, SET_ID } from '../shared/app.js'
-import { actorIdFor, guestFor } from './guest.js'
+import { actorIdFor, guestFor, readGuest } from './guest.js'
 import { sampleCollects, titleOf, toCollection } from './collection.js'
 import { checkPresence } from './presence.js'
 
@@ -128,7 +128,9 @@ export async function recordFound(env = process.env, guest = null, reading = nul
     const message = `You're at ${card.title}. With a key, this would record ${card.title} for this phone's guest.`
     return { status: 200, body: { recorded: false, card, message } }
   }
-  if (!guest?.token) return { status: 500, body: { error: 'This phone has no guest yet. Reload the page.' } }
+  // Only GET /api/collection makes a guest. If this route made one and its answer got lost, the next try
+  // would come from a second person.
+  if (!guest?.token) return { status: 409, body: { error: 'This phone has no guest yet. Allow cookies, reload the page and check in again.' } }
 
   let answer
   try {
@@ -208,7 +210,6 @@ export function foundRoute(env = process.env, fetchImpl) {
       if (err?.tooLarge) return send(res, { status: 413, body: { error: 'Send only the location.' } })
       return send(res, { status: 400, body: { error: 'Send the location as JSON.' } })
     }
-    const guest = guestFor(req, res)
-    send(res, await recordFound(env, guest, reading, fetchImpl))
+    send(res, await recordFound(env, { token: readGuest(req) }, reading, fetchImpl))
   }
 }

@@ -57,7 +57,8 @@ Building on Pincast is free: keys, the card kit, sign-in, test apps and a listin
 3. It measures the distance from the reading to each stop in `server/stops.js` and takes the nearest. The stops sit at least 120 m apart, so a reading matches one stop at most.
 4. Further than 60 m (`RADIUS_M`), it answers 403 with a sentence: how far away the nearest stop is, or that you're not near the trail.
 5. Within 60 m, it records that stop's card with `postCollect` for this phone's guest, with `at` set to the time the page sent. It refuses a time that's missing, more than a day old or more than five minutes ahead.
-6. If the answer gets lost, the page keeps the time for up to ten minutes and sends the same one on the next try. Pincast counts the same card, person and time once, so trying again doesn't count as a second check-in.
+6. If the answer gets lost, the page keeps the time for up to ten minutes and sends the same one on the next try. Pincast counts the same card, person and time once, so trying again doesn't count as a second check-in. After ten minutes, it does.
+7. Only `GET /api/collection`, the page's first call, makes a guest. A check-in from a phone with no guest cookie answers 409 and records nothing: if the check-in made the guest and its answer got lost, the next try would come from a second person. The page waits for that first call before it sends a check-in.
 
 The phone's location goes to your server alone, which uses it for the check and keeps nothing. Your server sends Pincast the card, the guest's id and the time.
 
@@ -97,7 +98,7 @@ The settings live in `.env` (see `.env.example`): `PINCAST_KEY`, and `PINCAST_CL
 ## Check it
 
 ```sh
-npm test        # 74 tests, none of which reach Pincast
+npm test        # 77 tests, none of which reach Pincast
 npm run build   # builds the page into dist
 npm start       # serves dist and the routes on http://127.0.0.1:4173
 ```
